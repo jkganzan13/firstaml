@@ -4,7 +4,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { HorseDetail } from '@/features/horses/components/horse-detail';
 import { useHorse } from '@/features/horses/api/get-horse';
 
-export const Route = createFileRoute('/horses/$id')({
+export const Route = createFileRoute('/horses/$id/')({
   component: HorsePage,
 });
 

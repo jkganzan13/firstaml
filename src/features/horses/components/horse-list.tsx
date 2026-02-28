@@ -118,7 +118,16 @@ export function HorseList({ page }: { page: number }) {
                     >
                       View
                     </DropdownMenuItem>
-                    <DropdownMenuItem>Edit</DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() =>
+                        navigate({
+                          to: '/horses/$id/edit',
+                          params: { id: horse.id },
+                        })
+                      }
+                    >
+                      Edit
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </TableCell>
