@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/table';
 import { Spinner } from '@/components/ui/spinner';
 import { useHorses } from '../api/get-horses';
+import { getClassification } from '../utils';
 
 const PAGE_SIZE = 10;
 
@@ -83,6 +84,7 @@ export function HorseList({ page }: { page: number }) {
         <TableHeader>
           <TableRow>
             <TableHead className="text-center">Name</TableHead>
+            <TableHead className="text-center">Type</TableHead>
             <TableHead className="text-center">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -93,6 +95,9 @@ export function HorseList({ page }: { page: number }) {
                 <Link to="/horses/$id" params={{ id: horse.id }}>
                   {horse.name}
                 </Link>
+              </TableCell>
+              <TableCell className="text-center">
+                {getClassification(horse.profile?.physical?.weight) ?? '-'}
               </TableCell>
               <TableCell className="text-center">
                 <DropdownMenu>

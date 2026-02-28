@@ -1,4 +1,5 @@
 import type { Horse } from '../types';
+import { getClassification } from '../utils';
 
 type Field = { label: string; value: string | number | undefined };
 
@@ -14,6 +15,7 @@ function DetailRow({ label, value }: Field) {
 export function HorseDetail({ horse }: { horse: Horse }) {
   const fields: Field[] = [
     { label: 'Name', value: horse.name },
+    { label: 'Type', value: getClassification(horse.profile?.physical?.weight) ?? undefined },
     { label: 'Favourite Food', value: horse.profile?.favouriteFood },
     { label: 'Height (cm)', value: horse.profile?.physical?.height },
     { label: 'Weight (kg)', value: horse.profile?.physical?.weight },
