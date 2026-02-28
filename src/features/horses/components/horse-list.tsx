@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { MoreHorizontalIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -89,7 +89,11 @@ export function HorseList({ page }: { page: number }) {
         <TableBody>
           {pageHorses.map((horse) => (
             <TableRow key={horse.id}>
-              <TableCell className="font-medium">{horse.name}</TableCell>
+              <TableCell className="font-medium">
+                <Link to="/horses/$id" params={{ id: horse.id }}>
+                  {horse.name}
+                </Link>
+              </TableCell>
               <TableCell className="text-center">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -99,7 +103,16 @@ export function HorseList({ page }: { page: number }) {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>View</DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() =>
+                        navigate({
+                          to: '/horses/$id',
+                          params: { id: horse.id },
+                        })
+                      }
+                    >
+                      View
+                    </DropdownMenuItem>
                     <DropdownMenuItem>Edit</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
