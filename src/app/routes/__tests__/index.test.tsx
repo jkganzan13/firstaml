@@ -38,6 +38,13 @@ describe('Home route (/)', () => {
     expect(screen.getByText('Pepper')).toBeInTheDocument();
   });
 
+  it('renders an Add Horse button', async () => {
+    renderRoute('/');
+    expect(
+      await screen.findByRole('link', { name: /add horse/i }),
+    ).toBeInTheDocument();
+  });
+
   it('classifies animals by weight', async () => {
     renderRoute('/');
     await screen.findByText('Thunder');

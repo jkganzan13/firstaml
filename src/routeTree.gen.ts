@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './app/routes/__root'
 import { Route as IndexRouteImport } from './app/routes/index'
+import { Route as HorsesNewRouteImport } from './app/routes/horses/new'
 import { Route as HorsesIdIndexRouteImport } from './app/routes/horses/$id/index'
 import { Route as HorsesIdEditRouteImport } from './app/routes/horses/$id/edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HorsesNewRoute = HorsesNewRouteImport.update({
+  id: '/horses/new',
+  path: '/horses/new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HorsesIdIndexRoute = HorsesIdIndexRouteImport.update({
@@ -31,30 +37,34 @@ const HorsesIdEditRoute = HorsesIdEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/horses/new': typeof HorsesNewRoute
   '/horses/$id/edit': typeof HorsesIdEditRoute
   '/horses/$id/': typeof HorsesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/horses/new': typeof HorsesNewRoute
   '/horses/$id/edit': typeof HorsesIdEditRoute
   '/horses/$id': typeof HorsesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/horses/new': typeof HorsesNewRoute
   '/horses/$id/edit': typeof HorsesIdEditRoute
   '/horses/$id/': typeof HorsesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/horses/$id/edit' | '/horses/$id/'
+  fullPaths: '/' | '/horses/new' | '/horses/$id/edit' | '/horses/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/horses/$id/edit' | '/horses/$id'
-  id: '__root__' | '/' | '/horses/$id/edit' | '/horses/$id/'
+  to: '/' | '/horses/new' | '/horses/$id/edit' | '/horses/$id'
+  id: '__root__' | '/' | '/horses/new' | '/horses/$id/edit' | '/horses/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HorsesNewRoute: typeof HorsesNewRoute
   HorsesIdEditRoute: typeof HorsesIdEditRoute
   HorsesIdIndexRoute: typeof HorsesIdIndexRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/horses/new': {
+      id: '/horses/new'
+      path: '/horses/new'
+      fullPath: '/horses/new'
+      preLoaderRoute: typeof HorsesNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/horses/$id/': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HorsesNewRoute: HorsesNewRoute,
   HorsesIdEditRoute: HorsesIdEditRoute,
   HorsesIdIndexRoute: HorsesIdIndexRoute,
 }
