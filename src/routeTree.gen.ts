@@ -9,11 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './app/routes/__root'
+import { Route as CompareRouteImport } from './app/routes/compare'
 import { Route as IndexRouteImport } from './app/routes/index'
 import { Route as HorsesNewRouteImport } from './app/routes/horses/new'
 import { Route as HorsesIdIndexRouteImport } from './app/routes/horses/$id/index'
 import { Route as HorsesIdEditRouteImport } from './app/routes/horses/$id/edit'
 
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -37,12 +43,14 @@ const HorsesIdEditRoute = HorsesIdEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/compare': typeof CompareRoute
   '/horses/new': typeof HorsesNewRoute
   '/horses/$id/edit': typeof HorsesIdEditRoute
   '/horses/$id/': typeof HorsesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/compare': typeof CompareRoute
   '/horses/new': typeof HorsesNewRoute
   '/horses/$id/edit': typeof HorsesIdEditRoute
   '/horses/$id': typeof HorsesIdIndexRoute
@@ -50,20 +58,33 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/compare': typeof CompareRoute
   '/horses/new': typeof HorsesNewRoute
   '/horses/$id/edit': typeof HorsesIdEditRoute
   '/horses/$id/': typeof HorsesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/horses/new' | '/horses/$id/edit' | '/horses/$id/'
+  fullPaths:
+    | '/'
+    | '/compare'
+    | '/horses/new'
+    | '/horses/$id/edit'
+    | '/horses/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/horses/new' | '/horses/$id/edit' | '/horses/$id'
-  id: '__root__' | '/' | '/horses/new' | '/horses/$id/edit' | '/horses/$id/'
+  to: '/' | '/compare' | '/horses/new' | '/horses/$id/edit' | '/horses/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/compare'
+    | '/horses/new'
+    | '/horses/$id/edit'
+    | '/horses/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CompareRoute: typeof CompareRoute
   HorsesNewRoute: typeof HorsesNewRoute
   HorsesIdEditRoute: typeof HorsesIdEditRoute
   HorsesIdIndexRoute: typeof HorsesIdIndexRoute
@@ -71,6 +92,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -104,6 +132,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CompareRoute: CompareRoute,
   HorsesNewRoute: HorsesNewRoute,
   HorsesIdEditRoute: HorsesIdEditRoute,
   HorsesIdIndexRoute: HorsesIdIndexRoute,

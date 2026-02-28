@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
 import { api } from '@/lib/api-client';
 import { renderRoute } from '@/test/render-route';
 
@@ -55,11 +55,41 @@ describe('Home route (/)', () => {
     expect(cellText).toContain('Ponies'); // Pepper 200 kg < 400
   });
 
+  it('disables remaining checkboxes after selecting two horses', async () => {
+    vi.mocked(api.get).mockResolvedValue([
+      ...mockHorses,
+      { id: '3', name: 'Blaze', profile: { physical: { weight: 450 } } },
+    ]);
+    renderRoute('/');
+    await screen.findByText('Thunder');
+    const checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(checkboxes[0]);
+    fireEvent.click(checkboxes[1]);
+    expect(checkboxes[2]).toBeDisabled();
+  });
+
   it('shows an error when the API fails', async () => {
     vi.mocked(api.get).mockRejectedValue(new Error('Network error'));
     renderRoute('/');
     expect(
       await screen.findByText(/failed to load horses/i),
     ).toBeInTheDocument();
+  });
+
+  it('enables the Compare button after selecting two horses', async () => {
+    renderRoute('/');
+    await screen.findByText('Thunder');
+    const checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(checkboxes[0]);
+    fireEvent.click(checkboxes[1]);
+    expect(screen.getByRole('button', { name: /compare/i })).not.toBeDisabled();
+  });
+
+  it('keeps the Compare button disabled with fewer than two selected', async () => {
+    renderRoute('/');
+    await screen.findByText('Thunder');
+    const checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(checkboxes[0]);
+    expect(screen.getByRole('button', { name: /compare/i })).toBeDisabled();
   });
 });

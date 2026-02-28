@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { MoreHorizontalIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -50,6 +51,7 @@ function getPageNumbers(current: number, total: number): (number | '...')[] {
 export function HorseList({ page }: { page: number }) {
   const navigate = useNavigate({ from: '/' });
   const { data: horses, isPending, isError } = useHorses();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   if (isPending) {
     return (
@@ -78,61 +80,108 @@ export function HorseList({ page }: { page: number }) {
     navigate({ search: { page: nextPage } });
   }
 
+  function toggleSelect(id: string) {
+    setSelectedIds((prev) =>
+      prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : prev.length < 2
+          ? [...prev, id]
+          : prev,
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <Table className="min-w-[350px]">
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-semibold">Horses</h1>
+
+        <div className="flex gap-2">
+          <Link to="/horses/new">
+            <Button variant="outline">Add Horse</Button>
+          </Link>
+          <Button
+            variant="outline"
+            disabled={selectedIds.length !== 2}
+            onClick={() =>
+              navigate({
+                to: '/compare',
+                search: { a: selectedIds[0], b: selectedIds[1] },
+              })
+            }
+          >
+            Compare
+          </Button>
+        </div>
+      </div>
+
+      <Table>
         <TableHeader>
           <TableRow>
+            <TableHead className="w-10" />
             <TableHead className="text-center">Name</TableHead>
             <TableHead className="text-center">Type</TableHead>
             <TableHead className="text-center">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {pageHorses.map((horse) => (
-            <TableRow key={horse.id}>
-              <TableCell className="font-medium">
-                <Link to="/horses/$id" params={{ id: horse.id }}>
-                  {horse.name}
-                </Link>
-              </TableCell>
-              <TableCell className="text-center">
-                {getClassification(horse.profile?.physical?.weight) ?? '-'}
-              </TableCell>
-              <TableCell className="text-center">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="size-8">
-                      <MoreHorizontalIcon />
-                      <span className="sr-only">Open menu</span>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      onClick={() =>
-                        navigate({
-                          to: '/horses/$id',
-                          params: { id: horse.id },
-                        })
-                      }
-                    >
-                      View
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        navigate({
-                          to: '/horses/$id/edit',
-                          params: { id: horse.id },
-                        })
-                      }
-                    >
-                      Edit
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
-            </TableRow>
-          ))}
+          {pageHorses.map((horse) => {
+            const isSelected = selectedIds.includes(horse.id);
+            const isDisabled = selectedIds.length === 2 && !isSelected;
+            return (
+              <TableRow key={horse.id}>
+                <TableCell>
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${horse.name}`}
+                    checked={isSelected}
+                    disabled={isDisabled}
+                    onChange={() => toggleSelect(horse.id)}
+                    className="size-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                  />
+                </TableCell>
+                <TableCell className="font-medium">
+                  <Link to="/horses/$id" params={{ id: horse.id }}>
+                    {horse.name}
+                  </Link>
+                </TableCell>
+                <TableCell className="text-center">
+                  {getClassification(horse.profile?.physical?.weight) ?? '-'}
+                </TableCell>
+                <TableCell className="text-center">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="size-8">
+                        <MoreHorizontalIcon />
+                        <span className="sr-only">Open menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onClick={() =>
+                          navigate({
+                            to: '/horses/$id',
+                            params: { id: horse.id },
+                          })
+                        }
+                      >
+                        View
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() =>
+                          navigate({
+                            to: '/horses/$id/edit',
+                            params: { id: horse.id },
+                          })
+                        }
+                      >
+                        Edit
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
 
